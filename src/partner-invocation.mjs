@@ -646,6 +646,7 @@ export async function runPartnerCommand({
         lease,
         partnerCommand: runtimePartnerCommand,
         bootstrap: buildBootstrapPrompt({
+          webSearch: resolvedAdapter.capabilities.webSearch,
           promptPath,
           resultPath,
           donePath,
@@ -695,6 +696,7 @@ export async function runPartnerCommand({
     if (partnerPrompt !== prompt) fs.writeFileSync(promptPath, partnerPrompt);
     const bootstrap = buildBootstrapPrompt({
       partnerDisplay,
+      webSearch: resolvedAdapter.capabilities.webSearch,
       promptPath: partnerPromptPath,
       resultPath: partnerResultPath,
       donePath: partnerDonePath,

@@ -16,6 +16,7 @@ import {
   staticEnv,
 } from "./env.mjs";
 import { DEFAULT_REASONING_EFFORT } from "../runtime-defaults.mjs";
+import { openCode2Args } from "./opencode.mjs";
 import {
   hasDiscoveryStrategy,
   isEnumerable,
@@ -291,7 +292,9 @@ export function resolveContext(adapter, options) {
     // the right move for a model that declares one is to send nothing.
     const modelDeclaresDefault = typeof entry?.defaultEffort === "string" && entry.defaultEffort;
 
-    if (!modelDeclaresDefault) {
+    // OpenCode 2 encodes effort as part of the model selector. With no
+    // model, leave the provider's default intact through preflight and spawn.
+    if (!modelDeclaresDefault && (adapter.id !== "opencode" || effectiveModel)) {
       const operatorDefault = DEFAULT_REASONING_EFFORT;
       const adapterAccepts = adapter.reasoningEfforts.includes(operatorDefault);
       // ...and only if this model would actually take it. claude-haiku-4-5
@@ -497,11 +500,13 @@ export function buildInvocationFromAdapter(adapter, options) {
   // Order matters: the isolated config dir must exist before anything is seeded
   // into it or written into it, and the MCP config path must be resolved before
   // argv references it.
-  const isolationEnv = prepareConfigIsolation(adapter, ctx);
+  const openCodeMajor = adapter.id === "opencode" ? options.openCodeMajor : undefined;
+  const isolationEnv = prepareConfigIsolation(adapter, ctx, openCodeMajor);
   const effortSettingsPath = applyEffortSettingsFile(adapter, ctx, isolationEnv);
   ctx.mcpConfigPath = applyMcpSuppression(adapter, ctx);
 
-  const args = buildArgs(adapter, engine, ctx);
+  const rawArgs = buildArgs(adapter, engine, ctx);
+  const args = openCodeMajor === 2 ? openCode2Args(rawArgs, options) : rawArgs;
   args.push(...ctx.codexMcpOverrides);
 
   return {

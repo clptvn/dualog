@@ -15,6 +15,7 @@
 
   "capabilities": {
     "modelFlag": true,
+    "webSearch": "WebSearch",
     "reasoningEffort": true,
     "toolProfiles": "flags",
     "addDir": true,
@@ -86,15 +87,15 @@
   },
   "toolProfiles": {
     "pr-review": {
-      "allowedTools": "Read,Grep,Glob,Bash,LSP,Agent,TaskOutput,TaskStop",
+      "allowedTools": "Read,Grep,Glob,Bash,LSP,WebSearch,Agent,TaskOutput,TaskStop",
       "disallowedTools": "Edit,Write,NotebookEdit"
     },
     "read": {
-      "allowedTools": "Read,Grep,Glob,Bash,LSP",
+      "allowedTools": "Read,Grep,Glob,Bash,LSP,WebSearch",
       "disallowedTools": "Edit,Write,NotebookEdit"
     },
     "implementation": {
-      "allowedTools": "Read,Grep,Glob,Bash,LSP,Edit,Write"
+      "allowedTools": "Read,Grep,Glob,Bash,LSP,WebSearch,Edit,Write"
     }
   },
 

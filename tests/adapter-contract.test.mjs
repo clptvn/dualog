@@ -58,6 +58,22 @@ test("the registry is non-empty", () => {
   assert.ok(ADAPTERS.length >= 7, `only ${ADAPTERS.length} adapters loaded`);
 });
 
+const claude = ADAPTERS.find((adapter) => adapter.id === "claude");
+for (const engine of claude.engines.allowed) {
+  for (const profile of ["read", "implementation", "pr-review"]) {
+    test(`Claude preapproves WebSearch in dontAsk mode for ${engine} / ${profile}`, () => {
+      const { args } = invoke(claude, engine, profile);
+      assert.equal(args[args.indexOf("--permission-mode") + 1], "dontAsk");
+      const allowed = args[args.indexOf("--allowedTools") + 1].split(",");
+      assert.ok(allowed.includes("WebSearch"));
+      assert.ok(!allowed.includes("WebFetch"));
+      if (profile !== "implementation") {
+        assert.equal(args[args.indexOf("--disallowedTools") + 1], "Edit,Write,NotebookEdit");
+      }
+    });
+  }
+}
+
 test("native review launch settings are scoped to the declared orchestrator profile", () => {
   const byId = Object.fromEntries(ADAPTERS.map((adapter) => [adapter.id, adapter]));
   for (const adapter of ADAPTERS) assert.ok(adapter.nativeSubagents?.instructions);
