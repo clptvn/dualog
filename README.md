@@ -294,6 +294,34 @@ Environment: `DUALOG_TMUX_SOCKET`, `DUALOG_TMUX_BINARY`, `DUALOG_WSL_BINARY`,
 
 Sessions live in `~/.dualog/sessions/`.
 
+### Web search
+
+`list_adapters` reports the native tool or skill name in `capabilities.webSearch`.
+When a task calls for research, Dualog tells the partner which method to use,
+to cite URLs, and to report any access limits. Availability still depends on
+the CLI version, provider, credentials, and policy. Queries can leave your
+machine without a prompt. Keep private data out of search terms.
+
+* **Claude Code** uses [`dontAsk`](https://code.claude.com/docs/en/permissions).
+  All models use the same `WebSearch` preapproval in the `read`, `implementation`,
+  and `pr-review` profiles for tmux and headless runs. A Claude deny rule can
+  block the tool. Fetching pages uses a separate permission, `WebFetch`.
+* **[OpenCode 2](https://opencode.ai/docs/websearch)** needs a provider before
+  a headless search. Set e.g. `{"websearch":{"provider":"exa"}}` in
+  `opencode.json` or `opencode.jsonc` under `OPENCODE_CONFIG_DIR` or
+  `~/.config/opencode`. Dualog transfers the selection or `websearch: false`
+  to the private turn config. It does not import plugins, MCP servers, or keys
+  from these files. Supply any necessary provider key via the CLI environment.
+  OpenCode 1 keeps its legacy flags and honors `OPENCODE_ENABLE_EXA`. Dualog
+  enables that switch if Exa is selected or an Exa key is present and no
+  provider was selected, unless the switch was already set.
+* **Grok Build** uses its native `web_search`. **[Codex](https://developers.openai.com/codex/config-basic/)**
+  keeps its configured search mode, which may return cached results.
+  **[Cursor](https://cursor.com/changelog/cli-jan-16-2026)** uses `WebSearch`.
+  **[Qwen Code](https://github.com/QwenLM/qwen-code/blob/main/docs/developers/tools/web-search.md)**
+  requires a provider that supports `web_search`. **[Goose](https://goose-docs.ai/docs/guides/context-engineering/using-skills/)**
+  uses its bundled `web-search` skill where available.
+
 ## Round budget
 
 Soft default 5 rounds, hard cap soft + 5. Every response carries `{max_rounds, hard_cap, rounds_used, rounds_remaining, hard_rounds_remaining, past_soft_cap}`. Partners are told to deliver complete feedback each round rather than drip-feeding findings across rounds.

@@ -9,6 +9,7 @@
   "engines": { "default": "headless", "allowed": ["headless"] },
   "capabilities": {
     "modelFlag": true,
+    "webSearch": "web_search",
     "reasoningEffort": true,
     "toolProfiles": "prompt-only",
     "addDir": false,

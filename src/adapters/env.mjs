@@ -9,6 +9,7 @@ import {
   assertSeedFileName,
 } from "../platform.mjs";
 import { isPathVariableName } from "./schema.mjs";
+import { openCodeSearchSelection } from "./opencode.mjs";
 
 /**
  * The boundary every runtime write of this turn must stay inside.
@@ -69,7 +70,7 @@ export function partnerSentinelEnv() {
  * Returns the env overlay, or an empty object when the adapter declares no
  * isolation mechanism.
  */
-export function prepareConfigIsolation(adapter, ctx) {
+export function prepareConfigIsolation(adapter, ctx, openCodeMajor) {
   ctx.codexMcpOverrides = [];
   const isolation = adapter.configIsolation;
   if (!isolation) return {};
@@ -88,7 +89,22 @@ export function prepareConfigIsolation(adapter, ctx) {
   fs.mkdirSync(targetDir, { recursive: true });
 
   const seedDir = resolveSeedDir(isolation, ctx, adapter);
+  const settings = {};
   if (seedDir) {
+    if (adapter.id === "opencode" && isolation.env === "OPENCODE_CONFIG_DIR" &&
+        (openCodeMajor === 1 || openCodeMajor === 2)) {
+      const websearch = openCodeSearchSelection(seedDir);
+      if (openCodeMajor === 1 && process.env.OPENCODE_ENABLE_EXA === undefined &&
+          (websearch?.provider === "exa" || (websearch === undefined && process.env.EXA_API_KEY))) {
+        settings.OPENCODE_ENABLE_EXA = "1";
+      }
+      if (openCodeMajor === 2 && websearch !== undefined) {
+        const config = assertTurnPath(ctx, path.join(targetDir, "opencode.json"), {
+          fn: "OpenCode search provider",
+        });
+        fs.writeFileSync(config, JSON.stringify({ websearch }), { mode: 0o600, flag: "wx" });
+      }
+    }
     // Seed names are joined onto the user's REAL config directory as well as
     // this one, so a name carrying `..` reads outside the source and writes
     // outside the destination in a single step.
@@ -144,7 +160,6 @@ export function prepareConfigIsolation(adapter, ctx) {
   // below is what makes that safe. Nothing here creates a directory; a setting
   // only becomes a filesystem location if the partner CLI reads that variable as
   // one, which is a fact about the NAME.
-  const settings = {};
   for (const [key, template] of Object.entries(isolation.extraEnv ?? {})) {
     assertNotIsolationVariable(adapter, isolation, "configIsolation.extraEnv", key);
     assertSettingVariable(adapter, "configIsolation.extraEnv", key, "configIsolation.dirs");

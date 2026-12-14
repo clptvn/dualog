@@ -2687,7 +2687,7 @@ test("dangling config parent prevalidation fails before legacy migration", (t) =
 
 test("dependency validation names every declared runtime package", () => {
   const source = fs.readFileSync(path.join(REPO_ROOT, "scripts", "install.mjs"), "utf-8");
-  for (const dependency of ["@modelcontextprotocol/sdk", "cross-spawn", "zod"]) {
+  for (const dependency of ["@modelcontextprotocol/sdk", "cross-spawn", "jsonc-parser", "zod"]) {
     assert.match(source, new RegExp(JSON.stringify(dependency).slice(1, -1).replace("/", "\\/")));
   }
   assert.match(source, /\["zod", "zod"\]/u, "probe the runtime's package-root import");

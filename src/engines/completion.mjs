@@ -43,7 +43,11 @@ export function buildBootstrapPrompt({
   donePath,
   projectPath,
   responseInstruction,
+  webSearch,
 }) {
+  const research = webSearch
+    ? `If the task calls for web research, use the native ${webSearch} when available. Keep private data out of queries, respect search restrictions, and cite source URLs. Report any access limitation instead of claiming verification.\n\n`
+    : "";
   return `Read the prompt file at:
 ${promptPath}
 
@@ -52,7 +56,7 @@ ${projectPath}
 
 ${responseInstruction || "Produce the requested response."}
 
-${SUBMISSION_MARKER}
+${research}${SUBMISSION_MARKER}
 1. Do all investigation or implementation work requested by the prompt.
 2. Write ONLY the final message that should be sent back to the host agent to:
 ${resultPath}

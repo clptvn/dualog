@@ -52,6 +52,7 @@ const NODE_PATH = process.execPath;
 const RUNTIME_DEPENDENCY_PROBES = Object.freeze([
   ["@modelcontextprotocol/sdk", "@modelcontextprotocol/sdk/server/mcp.js"],
   ["cross-spawn", "cross-spawn"],
+  ["jsonc-parser", "jsonc-parser"],
   // Probe the same public entrypoint the runtime imports. A version-specific
   // subpath is not present in every valid 3.24.x install allowed by package.json.
   ["zod", "zod"],

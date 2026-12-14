@@ -18,7 +18,7 @@ import { releaseLease, transitionLease } from "../runtime-lease.mjs";
 import { processStartTime } from "../process-probe.mjs";
 import { readCompletion } from "./completion.mjs";
 import { resolveDiscoveryForValidation } from "../adapters/resolve-for-validation.mjs";
-import { findBinary } from "../adapters/negotiate.mjs";
+import { findBinary, probeVersion } from "../adapters/negotiate.mjs";
 import { isProcessAlive } from "../shared.mjs";
 import { readProcessCommandLine } from "../runner-lifecycle.mjs";
 import {
@@ -504,7 +504,11 @@ async function runHeadlessTurnInner(
     command: resolvedPartnerCommand,
     delivery,
   });
+  const openCodeVersion = adapter.id === "opencode"
+    ? await probeVersion(resolvedPartnerCommand, adapter.binary.versionArgs)
+    : null;
   const { command, args, env, notices } = buildInvocationFromAdapter(adapter, {
+    openCodeMajor: Number(/^(?:opencode\s+)?v?(\d+)\./iu.exec(openCodeVersion)?.[1]),
     engine: "headless",
     partnerCommand: resolvedPartnerCommand,
     projectPath,

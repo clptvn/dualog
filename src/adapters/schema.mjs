@@ -648,6 +648,8 @@ const Discovery = z.discriminatedUnion("strategy", [
 const Capabilities = z
   .object({
     modelFlag: z.boolean(),
+    // Name of the native tool or skill, not a promise of account access.
+    webSearch: z.string().regex(/^[A-Za-z][A-Za-z0-9_-]*(?: skill)?$/u).nullable().optional(),
     reasoningEffort: z.boolean(),
     toolProfiles: z.enum(["flags", "prompt-only", "none"]),
     addDir: z.boolean(),
